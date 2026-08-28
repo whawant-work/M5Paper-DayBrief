@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Google 뉴스</title>
+    <item>
+      <title>경제 &amp; 생활 - 연합뉴스</title>
+      <source url="https://example.com/a">연합뉴스</source>
+      <pubDate>Mon, 01 Apr 2024 15:00:00 GMT</pubDate>
+      <guid isPermaLink="false">guid-a</guid>
+      <description>반드시 무시할 설명</description>
+    </item>
+    <item>
+      <title>중복 GUID의 다른 제목 - 연합뉴스</title>
+      <source url="https://example.com/a">연합뉴스</source>
+      <pubDate>Mon, 01 Apr 2024 16:00:00 GMT</pubDate>
+      <guid isPermaLink="false">guid-a</guid>
+    </item>
+    <item>
+      <title>  경제   &amp; 생활  </title>
+      <source url="https://example.com/b">다른신문</source>
+      <pubDate>Mon, 01 Apr 2024 17:00:00 GMT</pubDate>
+      <guid isPermaLink="false">guid-b</guid>
+    </item>
+    <item>
+      <title>출처가 다르면 - suffix 유지</title>
+      <source url="https://example.com/c">실제출처</source>
+      <pubDate>Tue, 02 Apr 2024 00:00:00 GMT</pubDate>
+      <guid isPermaLink="false">guid-c</guid>
+    </item>
+    <item>
+      <title>전날 기사 - 신문</title>
+      <source url="https://example.com/d">신문</source>
+      <pubDate>Mon, 01 Apr 2024 14:59:59 GMT</pubDate>
+      <guid isPermaLink="false">guid-d</guid>
+    </item>
+  </channel>
+</rss>
