@@ -23,7 +23,7 @@ constexpr int kBatteryWidth = kWidth - kBatteryX - 12;
 constexpr int kBatteryHeight = 90;
 constexpr int kHeaderLeftWidth = kBatteryX - 12;
 constexpr int kHeaderPartialHeight = 94;
-constexpr int kMaximumEvents = 6;
+constexpr int kMaximumEvents = 9;
 constexpr int kMaximumHeadlines = 6;
 constexpr const char* kWeekdays[] = {"일", "월", "화", "수",
                                       "목", "금", "토"};
@@ -80,6 +80,7 @@ String formatDate(const tm& localDate) {
 
 String formatEventTime(const CalendarEvent& event) {
   if (event.allDay) return "종일";
+  if (!event.timeKnown) return "--:--";
   const int minute = std::max(0, std::min(event.startMinute, 24 * 60 - 1));
   char buffer[8];
   snprintf(buffer, sizeof(buffer), "%02d:%02d", minute / 60, minute % 60);
@@ -541,6 +542,9 @@ void DayBriefRenderer::drawCalendar(
   std::stable_sort(events.begin(), events.end(),
                    [](const CalendarEvent* left, const CalendarEvent* right) {
                      if (left->allDay != right->allDay) return left->allDay;
+                     if (left->timeKnown != right->timeKnown) {
+                       return left->timeKnown;
+                     }
                      if (left->startMinute != right->startMinute) {
                        return left->startMinute < right->startMinute;
                      }
@@ -557,22 +561,23 @@ void DayBriefRenderer::drawCalendar(
 
   const int rows = std::min<int>(events.size(), kMaximumEvents);
   constexpr int kRowsTop = kCalendarTop + 43;
-  constexpr int kRowHeight = 31;
+  const bool compactRows = rows > 6;
+  const int rowHeight = compactRows ? 23 : 31;
   for (int index = 0; index < rows; ++index) {
     const CalendarEvent& event = *events[index];
-    const int rowY = kRowsTop + index * kRowHeight;
+    const int rowY = kRowsTop + index * rowHeight;
     canvas_.setFont(&fonts::efontKR_14_b);
     canvas_.setTextDatum(textdatum_t::middle_left);
     canvas_.drawString(formatEventTime(event), kPageLeft + 2,
-                       rowY + kRowHeight / 2);
-    canvas_.setFont(&fonts::efontKR_16);
+                       rowY + rowHeight / 2);
+    canvas_.setFont(compactRows ? &fonts::efontKR_14 : &fonts::efontKR_16);
     const std::string detailText = calendar_core::formatEventDetail(
         std::string_view(event.title.c_str(), event.title.length()),
         std::string_view(event.location.c_str(), event.location.length()));
     const String detail(detailText.c_str());
     canvas_.drawString(fitText(canvas_, detail, kPageRight - 84), 78,
-                       rowY + kRowHeight / 2);
-    canvas_.drawFastHLine(78, rowY + kRowHeight - 1, kPageRight - 78,
+                       rowY + rowHeight / 2);
+    canvas_.drawFastHLine(78, rowY + rowHeight - 1, kPageRight - 78,
                           TFT_BLACK);
   }
 
@@ -584,7 +589,7 @@ void DayBriefRenderer::drawCalendar(
     canvas_.drawString("외 " + String(hiddenTotal) +
                            (calendar.omittedCountIsLowerBound ? "건 이상" :
                                                                 "건"),
-                       kPageRight - 2, kCalendarTop + 238);
+                       kPageRight - 2, kNewsTop - 20);
   }
   canvas_.clearClipRect();
   canvas_.setTextDatum(textdatum_t::top_left);

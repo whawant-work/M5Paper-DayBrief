@@ -8,6 +8,9 @@ struct CalendarEvent {
   String title;
   String location;
   bool allDay = false;
+  // False when Google returned a timed event without a usable RFC 3339 range.
+  // The event is still retained so a malformed time does not hide its title.
+  bool timeKnown = true;
   // These flags describe whether the original event crosses the requested day.
   bool startsBeforeRequestedDay = false;
   bool endsAfterRequestedDay = false;
@@ -36,7 +39,8 @@ struct CalendarFetchResult {
   CalendarErrorKind errorKind = CalendarErrorKind::None;
   // Selected calendars excluded because their complete fetch failed.
   int failedCalendarCount = 0;
-  // Events observed but not stored, including malformed timed events.
+  // Events observed but not stored because the storage limit was reached or
+  // the event did not overlap the requested day after projection.
   int omittedEventCount = 0;
   // True when the count is only a lower bound because the 256-event limit left
   // at least one page or calendar unqueried. Failed calendars are counted above.

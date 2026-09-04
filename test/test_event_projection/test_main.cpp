@@ -35,6 +35,14 @@ void test_projects_event_inside_day_with_floor_and_ceil() {
   TEST_ASSERT_FALSE(result.endsAfterRequestedDay);
 }
 
+void test_keeps_event_that_finished_earlier_in_requested_day() {
+  const EventProjection result = projectEventToDay(
+      kDayStart + 8 * 3600, kDayStart + 9 * 3600, kDayStart, kDayEnd);
+  TEST_ASSERT_TRUE(result.overlaps);
+  TEST_ASSERT_EQUAL_INT64(8 * 60, result.clippedStartMinute);
+  TEST_ASSERT_EQUAL_INT64(9 * 60, result.clippedEndMinute);
+}
+
 void test_clips_events_crossing_each_day_boundary() {
   struct Case {
     int64_t start;
@@ -130,6 +138,7 @@ int main(int, char**) {
   tzset();
   UNITY_BEGIN();
   RUN_TEST(test_projects_event_inside_day_with_floor_and_ceil);
+  RUN_TEST(test_keeps_event_that_finished_earlier_in_requested_day);
   RUN_TEST(test_clips_events_crossing_each_day_boundary);
   RUN_TEST(test_half_open_boundaries_do_not_overlap);
   RUN_TEST(test_subminute_events_still_occupy_one_minute);

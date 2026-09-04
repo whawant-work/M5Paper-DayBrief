@@ -426,6 +426,7 @@ CalendarFetchResult GoogleCalendarClient::fetchDay(time_t dayStart,
   std::sort(result.events.begin(), result.events.end(),
             [](const CalendarEvent& left, const CalendarEvent& right) {
               if (left.allDay != right.allDay) return left.allDay;
+              if (left.timeKnown != right.timeKnown) return left.timeKnown;
               if (left.startMinute != right.startMinute) {
                 return left.startMinute < right.startMinute;
               }
@@ -664,7 +665,7 @@ GoogleCalendarClient::ClientError GoogleCalendarClient::fetchCalendarEvents(
       event.title = String(item["summary"] | "제목 없음");
       event.location = String(item["location"] | "");
 
-      const char* startDate = item["start"]["date"] | nullptr;
+      const char* startDate = item["start"]["date"].as<const char*>();
       if (startDate != nullptr) {
         event.allDay = true;
         event.startMinute = 0;
@@ -682,9 +683,14 @@ GoogleCalendarClient::ClientError GoogleCalendarClient::fetchCalendarEvents(
       time_t startEpoch, endEpoch;
       if (!parseEventEpoch(startValue, startEpoch) ||
           !parseEventEpoch(endValue, endEpoch)) {
-        Serial.printf("Invalid event time in %s\n",
+        event.timeKnown = false;
+        Serial.printf("Event with unknown time retained from %s\n",
                       calendar.displayName.c_str());
-        ++omittedEventCount;
+        if (events.size() < maxEvents) {
+          events.push_back(std::move(event));
+        } else {
+          ++omittedEventCount;
+        }
         continue;
       }
       const calendar_core::EventProjection projection =
